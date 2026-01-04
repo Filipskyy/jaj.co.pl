@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Losowy Obrazek</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; }
+        #mojObrazek { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <h2>Twój wylosowany obrazek:</h2>
+    
+    <button onclick="losujObrazek()">Losuj nowy obrazek</button>
+    
+    <br>
+
+    <img id="mojObrazek" src="" alt="Kliknij przycisk, aby wylosować">
+
+    <script>
+        // Twoja lista linków do obrazków
+        const obrazy = [
+            "https://i.ytimg.com/vi/M2SNo6IQvX4/mqdefault.jpg",
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUKur7ZOsEGZNfDgRrsQvfZcpLmz01E9LseA&s",
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ62CNUgtKjBkYiQEqzQpqO4XkHWlbmw-vQUw&s",
+            "https://rockmetalshop.pl/hpeciai/ecc0ff257d4b2dff126a1dbbcab4832b/pol_pl_przypinka-E-CO-JAJCO-O25mm-157332_1.jpg",
+            "https://ecsmedia.pl/c/kubek-zolty-smieszny-zabawny-zgadnij-co-jajco-z-nadrukiem-ze-zdjeciem-b-iext155563902.jpg",
+            "https://i1.memy.pl/obrazki/69b032384_jajco.jpg",
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBZV-RDk0sCyXpdsYsIucdv6hIRnuBB5w5vw&s",
+            
+
+        ];
+
+        function losujObrazek() {
+            // 1. Losowanie indeksu z tablicy
+            const losowyIndeks = Math.floor(Math.random() * obrazy.length);
+            
+            // 2. Pobranie linku na podstawie wylosowanego indeksu
+            const wybranyLink = obrazy[losowyIndeks];
+            
+            // 3. Wstawienie linku do atrybutu 'src' elementu <img>
+            document.getElementById("mojObrazek").src = wybranyLink;
+        }
+
+        // Wywołujemy funkcję od razu po załadowaniu strony, żeby obrazek już tam był
+        losujObrazek();
+    </script>
+
+</body>
+</html>
