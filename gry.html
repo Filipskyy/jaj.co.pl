@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Logowanie</title>
+</head>
+<body>
+  <h2>Logowanie</h2>
+
+  <form id="loginForm">
+    <div>
+      <input type="text" id="loginInput" placeholder="Login" required>
+    </div>
+    <br>
+    <div>
+      <input type="password" id="passwordInput" placeholder="Hasło" required>
+    </div>
+    <br>
+    <button type="submit">Zaloguj</button>
+  </form>
+
+  <p id="msg" style="color: red;"></p>
+
+  <script>
+    // Zakodowane przykłady: login "admin", hasło "dupa1234", link "https://wp.pl"
+    const LOGIN_B64 = "YWRtaW4=";
+    const HASLO_B64 = "ZHVwYTEyMzQ=";
+    const ADRES_B64 = "aHR0cHM6Ly9wb2xpdGVjaG5pa2F3cm9jbGF3c2thLW15LnNoYXJlcG9pbnQuY29tLzpmOi9nL3BlcnNvbmFsLzI5OTA5Ml9zdHVkZW50X3B3cl9lZHVfcGwvY2dwZEZyQkN4VmNLVGI2dkFVWGdNdFY4RWdVQmpsWWV6OF83aGowSGhvd1J3RHVzZGc=";
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const login = document.getElementById("loginInput").value;
+      const haslo = document.getElementById("passwordInput").value;
+
+      if (login === atob(LOGIN_B64) && haslo === atob(HASLO_B64)) {
+        window.location.href = atob(ADRES_B64);
+      } else {
+        document.getElementById("msg").textContent = "Nieprawidłowy login lub hasło.";
+      }
+    });
+  </script>
+</body>
+</html>
