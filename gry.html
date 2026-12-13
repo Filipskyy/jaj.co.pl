@@ -3,6 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <title>Logowanie</title>
+  <style>
+    .dziekan-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 10px 14px;
+      border: 1px solid #d3d3d3;
+      border-radius: 4px;
+      background: #f9f9f9;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      font-family: Arial, sans-serif;
+      cursor: pointer;
+      user-select: none;
+    }
+    .dziekan-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .dziekan-left input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+    }
+    .dziekan-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 9px;
+      color: #555;
+    }
+    .dziekan-right img {
+      width: 48px;
+      height: 48px;
+      display: block;
+    }
+  </style>
 </head>
 <body>
   <h2>Logowanie</h2>
@@ -16,6 +56,16 @@
       <input type="password" id="passwordInput" placeholder="Hasło" required>
     </div>
     <br>
+    <label class="dziekan-box" for="notDeanCheck">
+      <span class="dziekan-left">
+        <input type="checkbox" id="notDeanCheck">
+        <span>Nie jestem dziekanem</span>
+      </span>
+      <span class="dziekan-right">
+        <img src="Recaptcha.png" alt="reCAPTCHA">
+      </span>
+    </label>
+    <br><br>
     <button type="submit">Zaloguj</button>
   </form>
 
@@ -27,8 +77,23 @@
     const HASLO_B64 = "ZHVwYTEyMzQ=";
     const ADRES_B64 = "aHR0cHM6Ly9wb2xpdGVjaG5pa2F3cm9jbGF3c2thLW15LnNoYXJlcG9pbnQuY29tLzpmOi9nL3BlcnNvbmFsLzI5OTA5Ml9zdHVkZW50X3B3cl9lZHVfcGwvY2dxWExCb0pxVEJIUnBUclNKZ0FLU3IzRWdVQl9HaW1CaHkxTzBzdFdldEdJOFpMeEE=";
 
-    document.getElementById("loginForm").addEventListener("submit", function(e) {
+    const form = document.getElementById("loginForm");
+    const check = document.getElementById("notDeanCheck");
+    const msg = document.getElementById("msg");
+
+    if (Math.random() < 0.25) {
+      msg.style.color = "#666";
+      msg.textContent = "Uwaga: wykryto potencjalny zapach kawy z dziekanatu. Potwierdź status.";
+    }
+
+    form.addEventListener("submit", function(e) {
       e.preventDefault();
+      msg.style.color = "red";
+
+      if (!check.checked) {
+        msg.textContent = "Potwierdź najpierw: „Nie jestem dziekanem”!";
+        return;
+      }
 
       const login = document.getElementById("loginInput").value;
       const haslo = document.getElementById("passwordInput").value;
@@ -36,7 +101,7 @@
       if (login === atob(LOGIN_B64) && haslo === atob(HASLO_B64)) {
         window.location.href = atob(ADRES_B64);
       } else {
-        document.getElementById("msg").textContent = "Nieprawidłowy login lub hasło.";
+        msg.textContent = "Nieprawidłowy login lub hasło.";
       }
     });
   </script>
