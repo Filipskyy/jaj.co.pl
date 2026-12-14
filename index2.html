@@ -142,79 +142,119 @@
 				<div style="width: 300px; float:left;">
 				<a href="https://godzina.org/" class="time-now-widget" data-widget-type="digital" data-timezone="America/New_York" data-style="minimalist" data-width="250" data-title="Czas w Nowym Jorku" data-bgColor="#ffffff" data-textColor="#000000" data-show-seconds="true" data-show-date="true" data-format-12-hour="false">Czas w Nowym Jorku</a>
 				</div>
-				<div id="odjazdy-1644" style="width: 300px; float:left; font-family: Arial, sans-serif; border: 1px solid #ccc; padding: 8px; box-sizing: border-box;">
-					<h3 style="margin: 0 0 8px 0;">Odjazdy (1644)</h3>
-					<div id="odjazdy-lista">Ładowanie odjazdów...</div>
+
+
+				
+
+				<div id="mpk-dip-tramwajowa" style="width:100%;max-width:680px;min-width:150px;margin:0 auto;background:#090a0c;border:3px solid #2b2e33;border-radius:6px;padding:8px 10px 12px 10px;box-sizing:border-box;font-family:'Courier New',Courier,monospace;color:#ffab19;box-shadow:0 6px 18px rgba(0,0,0,0.45);overflow:hidden;">
+				<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:8px;min-width:0;">
+					<span id="dip-clock" style="font-size:16px;font-weight:900;letter-spacing:0.5px;line-height:1;color:#ffab19;flex-shrink:0;">--:--</span>
+					<span id="dip-stop-wrap" style="font-size:13px;font-weight:800;letter-spacing:0.5px;line-height:1.1;color:#ffab19;text-transform:uppercase;text-align:right;min-width:0;flex:1 1 auto;overflow:hidden;"><span id="dip-stop-text" style="display:inline-block;white-space:nowrap;">TRAMWAJOWA</span></span>
 				</div>
-				
+
+				<div style="display:grid;grid-template-columns:34px minmax(0,1fr) 56px;gap:6px;align-items:center;font-size:10px;font-weight:700;letter-spacing:0.5px;color:#8a8f98;text-transform:uppercase;margin-bottom:6px;">
+					<span style="text-align:left;white-space:nowrap;">LIN</span>
+					<span style="text-align:left;white-space:nowrap;min-width:0;">KIERUNEK</span>
+					<span style="text-align:right;white-space:nowrap;">ODJAZD</span>
+				</div>
+
+				<div id="dip-rows" style="display:flex;flex-direction:column;gap:5px;min-width:0;">
+					<div style="font-size:12px;font-weight:700;color:#b57a12;white-space:nowrap;">Ładowanie...</div>
+				</div>
+				</div>
+
 				<script>
-					(function () {
-					const URL_API = "https://czynaczas.pl/api/wroclaw/timetable/1644?limit=10";
-					const kontener = document.getElementById("odjazdy-lista");
-				
-					function znajdzTablice(dane) {
-						if (Array.isArray(dane)) return dane;
-						if (dane && typeof dane === "object") {
-						for (const klucz of ["departures", "timetables", "items", "data", "results", "odjazdy"]) {
-							if (Array.isArray(dane[klucz])) return dane[klucz];
-						}
-						for (const wartosc of Object.values(dane)) {
-							if (Array.isArray(wartosc)) return wartosc;
-						}
-						}
-						return [];
+				(function () {
+					const API_URL = "https://frog01-30507.wykr.es/tramwajowa";
+
+					const clockEl = document.getElementById("dip-clock");
+					const stopWrapEl = document.getElementById("dip-stop-wrap");
+					const stopTextEl = document.getElementById("dip-stop-text");
+					const rowsEl = document.getElementById("dip-rows");
+
+					function renderClock() {
+					const now = new Date();
+					const parts = new Intl.DateTimeFormat("pl-PL", {
+						timeZone: "Europe/Warsaw",
+						hour: "2-digit",
+						minute: "2-digit",
+						hour12: false
+					}).formatToParts(now);
+
+					const hh = parts.find((p) => p.type === "hour")?.value ?? "--";
+					const mm = parts.find((p) => p.type === "minute")?.value ?? "--";
+					clockEl.textContent = `${hh}:${mm}`;
 					}
-				
-					function formatujWpis(item) {
-						if (typeof item === "string") return item;
-				
-						const linia =
-						item.line ?? item.lineName ?? item.route ?? item.nr ?? item.number ?? "";
-						const kierunek =
-						item.direction ?? item.headsign ?? item.destination ?? item.to ?? item.kierunek ?? "";
-						const czas =
-						item.time ?? item.departure ?? item.departureTime ?? item.plannedTime ?? item.realTime ?? item.minutes ?? item.min ?? "";
-				
-						const skladniki = [linia, kierunek, czas]
-						.map(v => (v === null || v === undefined ? "" : String(v).trim()))
-						.filter(Boolean);
-				
-						if (skladniki.length > 0) {
-						return skladniki.join(" • ");
-						}
-						return JSON.stringify(item);
+
+					function escapeText(v) {
+					return String(v ?? "")
+						.replace(/&/g, "&amp;")
+						.replace(/</g, "&lt;")
+						.replace(/>/g, "&gt;")
+						.replace(/"/g, "&quot;");
 					}
-				
-					fetch(URL_API)
-						.then(res => {
-						if (!res.ok) throw new Error("HTTP " + res.status);
-						return res.json();
+
+					function applyMarqueeIfOverflow(containerEl, textSpanEl) {
+					if (!containerEl || !textSpanEl) return;
+					if (textSpanEl.scrollWidth > containerEl.clientWidth + 1) {
+						const text = textSpanEl.textContent;
+						const computed = window.getComputedStyle(textSpanEl);
+						containerEl.innerHTML = `<marquee behavior="scroll" direction="left" scrollamount="3" style="display:block;width:100%;font-size:${computed.fontSize};font-weight:${computed.fontWeight};letter-spacing:${computed.letterSpacing};color:${computed.color};line-height:${computed.lineHeight};">${escapeText(text)}</marquee>`;
+					}
+					}
+
+					function renderRows(items) {
+					if (!Array.isArray(items) || items.length === 0) {
+						rowsEl.innerHTML = `<div style="font-size:12px;font-weight:700;color:#b57a12;">Brak odjazdów</div>`;
+						return;
+					}
+
+					rowsEl.innerHTML = items
+						.map((item, idx) => {
+						const line = escapeText(String(item.line ?? "?").trim());
+						const direction = escapeText(String(item.direction ?? "").trim().toUpperCase());
+						const time = escapeText(String(item.time ?? "?").trim());
+
+						return `
+							<div style="display:grid;grid-template-columns:34px minmax(0,1fr) 56px;gap:6px;align-items:baseline;line-height:1.15;min-width:0;">
+							<span style="font-size:14px;font-weight:900;color:#ffab19;text-align:left;white-space:nowrap;">${line}</span>
+							<div id="dip-dir-box-${idx}" style="min-width:0;width:100%;overflow:hidden;">
+								<span id="dip-dir-txt-${idx}" style="display:inline-block;font-size:13px;font-weight:800;letter-spacing:0.3px;color:#ffab19;white-space:nowrap;">${direction}</span>
+							</div>
+							<span style="font-size:13px;font-weight:800;color:#ffab19;text-align:right;white-space:nowrap;">${time}</span>
+							</div>
+						`;
 						})
-						.then(dane => {
-						const lista = znajdzTablice(dane);
-						if (!lista.length) {
-							kontener.textContent = "Brak odjazdów lub nieznany format odpowiedzi.";
-							return;
-						}
-				
-						const ul = document.createElement("ul");
-						ul.style.margin = "0";
-						ul.style.paddingLeft = "18px";
-				
-						lista.slice(0, 10).forEach(item => {
-							const li = document.createElement("li");
-							li.textContent = formatujWpis(item);
-							ul.appendChild(li);
-						});
-				
-						kontener.innerHTML = "";
-						kontener.appendChild(ul);
-						})
-						.catch(err => {
-						kontener.textContent = "Łączenie GSM ᛉ (" + err.message + ").";
-						});
-					})();
+						.join("");
+
+					applyMarqueeIfOverflow(stopWrapEl, stopTextEl);
+
+					items.forEach((_, idx) => {
+						const box = document.getElementById(`dip-dir-box-${idx}`);
+						const span = document.getElementById(`dip-dir-txt-${idx}`);
+						applyMarqueeIfOverflow(box, span);
+					});
+					}
+
+					async function loadData() {
+					try {
+						const res = await fetch(API_URL, { cache: "no-store" });
+						if (!res.ok) throw new Error(`HTTP ${res.status}`);
+						const data = await res.json();
+						renderRows(data);
+					} catch (err) {
+						rowsEl.innerHTML = `<div style="font-size:12px;font-weight:700;color:#ff5c5c;">ŁĄCZENIE GSM...</div>`;
+					}
+					}
+
+					renderClock();
+					setInterval(renderClock, 1000);
+					loadData();
+				})();
 				</script>
+
+
+
 				<a href="https://alejaja.pl/" target="_blank"><img src="./static/images/alejaja.jpg" alt="jajka Ale jaja" class="logo_td" height="176" width="174"></a>
 				<a href="https://wschodexpress.pl/" target="_blank"><img src="./static/images/wschodexpress.jpg" alt="wschód ekspress" class="logo_td" height="176" width="174"></a>
 				<div style="width: 300px; float:left;"><img src="./static/images/2000-5.gif" width="250" height="182"></div>
